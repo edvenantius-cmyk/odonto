@@ -151,7 +151,29 @@ document.getElementById('cadastroForm').addEventListener('submit', async functio
     
     try {
         // Salvar no Firestore
-        await addDoc(collection(db, 'cadastros_odonto'), dados);
+        const docRef = await addDoc(collection(db, 'cadastros_odonto'), dados);
+        
+        // Enviar notificação por e-mail
+        try {
+            await fetch('https://formspree.io/f/mqakaeyk', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    _replyto: 'viale.elv@gmail.com',
+                    _subject: '🦷 Novo Cadastro - Plano Odontológico Diu Vitae',
+                    nome: dados.nome,
+                    cpf: dados.cpf,
+                    celular: dados.celular,
+                    email: dados.email,
+                    mensagem: `Novo colaborador cadastrado!\n\nNome: ${dados.nome}\nCPF: ${dados.cpf}\nCelular: ${dados.celular}\nE-mail: ${dados.email}\n\nAcesse o painel admin para ver detalhes completos.`
+                })
+            });
+        } catch (emailError) {
+            console.log('Erro ao enviar e-mail (não crítico):', emailError);
+            // Não bloqueia o cadastro se e-mail falhar
+        }
         
         // Mostrar sucesso
         document.getElementById('loading').classList.remove('show');
